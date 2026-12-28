@@ -1,0 +1,1 @@
+{"name":"compania","private":true,"type":"module","scripts":{"test":"node --test pruebas/*.test.mjs","dev":"netlify dev"},"dependencies":{"@anthropic-ai/sdk":"1.25.0","@supabase/supabase-js":"2.121.0"},"devDependencies":{"@electric-sql/pglite":"^0.6.4"}}

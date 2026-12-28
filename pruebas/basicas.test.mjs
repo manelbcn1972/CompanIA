@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+process.env.CIFRADO = 'x'.repeat(40);
+const c = await import('../netlify/lib/comun.mjs'), { fonetiza, numero } = await import('../publico/js/fonetica.js');
+test('cifra y descifra; un dato tocado falla', () => { const x = c.cifra('secreto'); assert.equal(c.descifra(x), 'secreto'); const b = Buffer.from(x, 'base64'); b[30] ^= 1; assert.throws(() => c.descifra(b.toString('base64'))); });
+test('el estado de Google caduca y no se puede falsificar', () => { const s = c.firma({ hogar: 'a', hasta: Date.now() + 1e4 }); assert.equal(c.lee(s).hogar, 'a'); assert.equal(c.lee(c.firma({ hasta: 1 })), null); assert.equal(c.lee(Buffer.from('{"hogar":"b","hasta":9e15}').toString('base64url') + '.' + s.split('.')[1]), null); assert.equal(c.lee('x'), null); });
+test('correos: limpia, quita repetidos y no deja inyectar cabeceras', () => { assert.deepEqual(c.correos('a@b.com, a@b.com; mal, c@d.es\r\nBcc: x@y.com'), ['a@b.com', 'c@d.es', 'x@y.com']); assert.equal(c.correos(Array.from({ length: 14 }, (_, i) => i + '@a.es').join(' ')).length, 10); const m = Buffer.from(c.mensaje('a@b.com', ['c@d.es'], 'Hola\r\nBcc: z@z.com', 'Está bien'), 'base64url').toString(); assert.ok(!/^Bcc:/m.test(m)); assert.ok(m.includes(Buffer.from('Está bien').toString('base64'))); });
+test('fonética castellana', () => { assert.equal(fonetiza('Quién te sacó a bailar'), 'kjˈen te sakˈo a βaɪlˈaɾ'); assert.equal(numero(1250), 'mil doscientos cincuenta'); assert.equal(numero(21000), 'veintiún mil'); });
