@@ -105,7 +105,8 @@ async function saluda(){
 function di(s){$('dice').textContent=s;$('txt').scrollTop=0}
 // Voz: la del navegador deja subir el tono; la de Claude, no
 const SS=window.speechSynthesis,CLAUDE=[];let turnoVoz=0;
-const voces=()=>(SS?.getVoices()||[]).filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(cfg.idioma));
+// Solo voces de España: nada de acentos americanos
+const voces=()=>(SS?.getVoices()||[]).filter(v=>/^(es|ca)-es/.test(v.lang.toLowerCase().replace('_','-'))&&v.lang.toLowerCase().startsWith(cfg.idioma));
 function vozLocal(repuesto=false){if(CLAUDE.includes(cfg.voz)||(cfg.voz==='auto'&&tts&&!repuesto))return null;const l=voces(),punto=v=>(/es[-_]es|ca[-_]es/i.test(v.lang)?4:0)+(/elvira|helena|laura|m[oó]nica|marisol|luc[ií]a|paulina|sabina|conchita|abril|irene|estrella|ximena|dalia|joana|montse|alba|female|mujer|google/i.test(v.name)?3:0)-(/pablo|[aá]lvaro|jorge|diego|juan|ra[uú]l|enric|enrique|male\b(?<!female)/i.test(v.name)?6:0)+(/natural|online/i.test(v.name)?2:0);return l.find(v=>v.voiceURI===cfg.voz)||l.sort((a,b)=>punto(b)-punto(a))[0]||null}
 const hayVoz=()=>!!vozLocal()||!!tts;
 function para(){turnoVoz++;try{SS?.cancel()}catch{}tts?.stop?.().catch(()=>{})}
