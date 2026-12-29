@@ -1,7 +1,7 @@
 
 {
 const $=i=>document.getElementById(i),use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-const cfg={persona:'',ave:'Pit',idioma:'es',ritmo:'0.9',voz:'auto',tono:'1.3',v3:1,pausa:'2800',familiar:'',tel:'',gustos:'',evitar:'',conversa:'si',correos:'',cada:'0',horaInforme:'20',tos:'no',letras:'no',canto:'si',foto:'siempre',observa:'no',vida:'',musica:'',quien:'cualquiera'};
+const cfg={persona:'',ave:'Pit',idioma:'es',ritmo:'0.9',voz:'auto',tono:'1.3',v3:1,pausa:'1200',familiar:'',tel:'',gustos:'',evitar:'',conversa:'si',correos:'',cada:'0',horaInforme:'20',tos:'no',letras:'no',canto:'si',foto:'siempre',observa:'no',vida:'',musica:'',quien:'cualquiera'};
 let tecl=false;const sinLetras=()=>cfg.letras==='no'&&arrancado&&!tecl&&hayVoz()&&!!sample,oyo=x=>{$('oigo').textContent=sinLetras()?'':x};const T={es:{cam:'Encender cámara',camoff:'Pausar cámara',empieza:'Empezar',espero:'Te espero. Siéntate delante y charlamos.',hey:p=>`Hola${p?', '+p:''}.`,sigue:'Cuando quieras seguir, toca el botón.',veo:'Te veo',camno:'No puedo usar la cámara. Si acabas de dar permiso, toca otra vez.',camsi:'Ya te veo. Enséñame algo y pregúntame.',hablar:'Toca para hablar',oye:'Te escucho. Toca al acabar',piensa:'Estoy pensando…',para:'Toca para hablar tú',nada:'No te he oído bien. Toca el botón y prueba otra vez.',hola:p=>`Hola${p?', '+p:''}. Toca Empezar y charlamos.`,error:'Ahora no puedo contestar. Prueba otra vez dentro de un momento.',limite:'Hoy ya hemos hablado mucho. Seguimos más tarde.',nopuede:'Aquí no puedo hablar contigo. Pide ayuda a quien me ha instalado.',prueba:'Buenos días. Soy una voz con inteligencia artificial. ¿Qué tal has dormido?'},
 ca:{cam:'Encén la càmera',camoff:'Pausa la càmera',empieza:'Comença',espero:"T'espero. Seu al davant i xerrem.",hey:p=>`Hola${p?', '+p:''}.`,sigue:'Quan vulguis continuar, toca el botó.',veo:'Et veig',camno:'No puc fer servir la càmera. Si acabes de donar permís, torna-ho a tocar.',camsi:"Ja et veig. Ensenya'm alguna cosa i pregunta'm.",hablar:'Toca per parlar',oye:"T'escolto. Toca quan acabis",piensa:'Estic pensant…',para:'Toca per parlar tu',nada:"No t'he sentit bé. Toca el botó i torna-ho a provar.",hola:p=>`Hola${p?', '+p:''}. Toca Comença i xerrem.`,error:"Ara no puc contestar. Torna-ho a provar d'aquí a una estona.",limite:'Avui ja hem parlat molt. Continuem més tard.',nopuede:"Aquí no puc parlar amb tu. Demana ajuda a qui m'ha instal·lat.",prueba:'Bon dia. Soc una veu amb intel·ligència artificial. Com has dormit?'}};
 const t=()=>T[cfg.idioma]||T.es;
@@ -16,7 +16,8 @@ async function enciende(){if(flujo)return true;try{flujo=await navigator.mediaDe
 $('mira').onclick=()=>{pausada=!!flujo;try{localStorage.setItem('auto',pausada?'0':'1')}catch{}if(flujo){apaga();calla()}else enciende()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){apaga();calla()}else if(arrancado&&!pausada)enciende()});addEventListener('pagehide',apaga);
 const PIDE=/mira|ves|veus|ver|enseñ|esto|això|aquí|pone|posa|lee|llegeix|color|foto/i;
-async function foto(texto){const v=$('video');if(!flujo||!veImg||!v.videoWidth||cfg.foto==='no'||(cfg.foto==='pide'&&!PIDE.test(texto)))return null;const k=Math.min(1,1024/v.videoWidth),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))}
+let ultFoto=0;
+async function foto(texto){const v=$('video');if(cfg.foto==='siempre'&&!PIDE.test(texto)&&caras<2&&Date.now()-ultFoto<60000)return null;if(!flujo||!veImg||!v.videoWidth||cfg.foto==='no'||(cfg.foto==='pide'&&!PIDE.test(texto)))return null;const k=Math.min(1,(PIDE.test(texto)?1024:640)/v.videoWidth),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);ultFoto=Date.now();return new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))}
 
 // Reconocimiento de la cara: se calcula en este dispositivo y se guarda solo aqui
 let conocida=true,forzado=false,mudos=0,ultMudo=0,inicioFrase=0,muestras=[],lista=null,presente=false,seguidas=0,visto=0,charla=0,caras=0,grupo=0,avisoGrupo=0,registrando=false;
@@ -165,27 +166,32 @@ async function responde(texto,forz=true){
   oyo('«'+texto+'»');
   if(SOS.test(texto)){pon('quieto');urgencia();return}
   if(!sample){di(t().nopuede);pon('quieto');return}
-  forz=forz||nombrada(texto);
+  forz=forz||nombrada(texto)||(presente&&caras<2&&Date.now()-charla<20000);
   if(!forz&&mudos>=3&&Date.now()-ultMudo<120000){$('oigo').textContent='';pon('quieto');return oyeAuto()}
   turnos.push({role:'user',content:texto});await turno(texto,null,!forz)}
 // La IA habla primero (llegada, visita): la indicacion no viene de la persona
 async function inicia(aviso,hola){if(!sample)return;turnos.push({role:'user',content:'[Aviso de la aplicación, no lo ha dicho la persona] '+aviso});await turno('mira',hola)}
+// Habla por frases segun llegan, sin esperar a la respuesta entera
+let filaVoz=Promise.resolve();
+function encola(f,yo){pon('habla');if(!vozLocal()&&tts?.add&&tts.lista!==false){const p=tts.add(f.slice(0,1900),{voice:'airy',rate:+cfg.ritmo,language:cfg.idioma+'-ES'}).catch(e=>{if(!navigator.userActivation?.hasBeenActive)avisoToque()});return filaVoz=Promise.all([filaVoz,p])}return filaVoz=filaVoz.then(()=>yo===vuelta?habla(f):null)}
+function pio(){if(cfg.canto==='no'||audio?.state!=='running')return;const a=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(1500,a);o.frequency.exponentialRampToValueAtTime(2100,a+.12);g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.05,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+.14);o.connect(g).connect(audio.destination);o.start(a);o.stop(a+.16)}
 async function turno(texto,hola,duda=false){
-  const yo=++vuelta,ini=Date.now();pon('piensa');ctl=new AbortController();let bien=false;const antes=$('dice').textContent;const saludo=hola?habla(hola):null;
+  const yo=++vuelta,ini=Date.now();pon('piensa');ctl=new AbortController();let bien=false;const antes=$('dice').textContent;const saludo=hola?habla(hola):null;filaVoz=Promise.resolve(saludo);let dicho=0,primera=0,tarde=false;const lim=setTimeout(()=>{tarde=true;ctl.abort()},20000);if(!duda&&!hola)pio();
+  const frases=(text,fin)=>{if(duda&&/^\W*(N|NO|NO_|NO_V|NO_VA)?$|^\W*NO_VA/.test(text.trim()))return;const l=limpia(text);for(;;){const m=l.slice(dicho).match(/^\s*[\s\S]*?[.!?…]+(?=\s)/),f=m?m[0]:fin?l.slice(dicho):'';if(!f)break;dicho+=f.length;if(f.trim()){primera||=Date.now();encola(f.trim(),yo)}}};
   try{
     const img=await foto(texto);if(yo!==vuelta)return;
-    const {text}=await sample([{role:'user',content:reglas(!!img,duda)},...turnos.slice(-16)],{cache:false,effort:'low',...(img?{images:[img]}:{}),signal:ctl.signal,onText:({text})=>{if(yo===vuelta&&limpia(text)&&!(duda&&/^\W*(N|NO|NO_|NO_V|NO_VA)?$|^\W*NO_VA/.test(text.trim())))di(limpia(text))}});
+    const {text}=await sample([{role:'user',content:reglas(!!img,duda)},...turnos.slice(-16)],{cache:false,effort:'low',...(img?{images:[img]}:{}),signal:ctl.signal,onText:({text})=>{if(yo===vuelta&&limpia(text)&&!(duda&&/^\W*(N|NO|NO_|NO_V|NO_VA)?$|^\W*NO_VA/.test(text.trim()))){di(limpia(text));frases(text,false)}}});clearTimeout(lim);
     await saludo;if(yo!==vuelta)return;
     if(duda&&/^\W*NO_VA/.test(text)){turnos.pop();mudos++;ultMudo=Date.now();$('oigo').textContent='';di(antes);pon('quieto');if(presente)oyeAuto();return}
     mudos=0;
     const r=limpia(text),memo=text.match(/MEMO:\s*(.+)/i)?.[1]?.trim(),ob=text.match(/OBS:\s*(.+)/i)?.[1]?.trim();
-    turnos.push({role:'assistant',content:r});if(cfg.conversa==='si')puente.mensajes(hola||/^\[Aviso/.test(turnos.at(-2)?.content||'')?null:texto,r);window.Compania?.responde?.(text);di(r);if(!hola)anota((Date.now()-ini)/1000);charla=Date.now();
+    turnos.push({role:'assistant',content:r});if(cfg.conversa==='si')puente.mensajes(hola||/^\[Aviso/.test(turnos.at(-2)?.content||'')?null:texto,r);window.Compania?.responde?.(text);di(r);if(!hola){frases(text,true);anota(((primera||Date.now())-Math.max(ultimoOido,ini-6000))/1000)}else frases(text,true);charla=Date.now();
     if(conocida&&memo&&memo.length<160)recuerda(memo);
     if(conocida&&ob&&ob.length<240&&cfg.observa==='si')observa(ob);
     const nf=+text.match(/FOTO:\s*(\d+)/i)?.[1];if(conocida&&fotos[nf-1])ensena(fotos[nf-1]);
     gesto=text.match(/GESTO:\s*(\w+)/i)?.[1]?.toLowerCase()||(/[?]/.test(r)?'curioso':'calma');
-    await habla(r);bien=true;if(yo===vuelta&&/CANTA:\s*s/i.test(text)&&cfg.canto!=='no')await canta(9);
-  }catch(e){if(yo!==vuelta||e?.code==='cancelled')return;turnos.pop();charla=Date.now();if(['not_granted','sampling_disabled','not_declared','capability_disabled'].includes(e?.code))sample=null;
+    await filaVoz;if(yo!==vuelta)return;bien=true;if(yo===vuelta&&/CANTA:\s*s/i.test(text)&&cfg.canto!=='no')await canta(9);
+  }catch(e){clearTimeout(lim);if(yo!==vuelta||(e?.code==='cancelled'&&!tarde))return;turnos.pop();if(primera){await filaVoz;pon('quieto');if(presente)oyeAuto();return}charla=Date.now();if(['not_granted','sampling_disabled','not_declared','capability_disabled'].includes(e?.code))sample=null;
     const m=!sample?t().nopuede:e?.code==='rate_limited'?t().limite:t().error;di(m);await habla(m)}
   if(yo===vuelta){pon('quieto');if(bien&&presente)oyeAuto()}
 }
@@ -205,7 +211,8 @@ function oyeAuto(boton=false){
   abre();
 }
 
-function silencio(){clearTimeout(reloj);if(libre&&!inicioFrase)inicioFrase=Date.now();if(libre&&Date.now()-inicioFrase>30000)return acaba();if(modo==='oye'&&(oido+parcial).trim())reloj=setTimeout(acaba,+cfg.pausa)}
+let ultimoOido=0;
+function silencio(){ultimoOido=Date.now();clearTimeout(reloj);if(libre&&!inicioFrase)inicioFrase=Date.now();if(libre&&Date.now()-inicioFrase>30000)return acaba();if(modo==='oye'&&(oido+parcial).trim())reloj=setTimeout(acaba,+cfg.pausa)}
 async function acaba(){if(modo!=='oye')return;clearTimeout(reloj);pon('piensa');const s0=oido+parcial;if(libre){calla();libre=false}else try{await dic.stop()}catch{}const s=libre?s0:oido+parcial||s0;oido=parcial='';if(!s.trim()&&presente){pon('quieto');return oyeAuto()}responde(s,forzado)}
 $('hablar').onclick=()=>{
   if(modo==='oye'){forzado=true;return acaba()}

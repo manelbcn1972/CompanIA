@@ -1,6 +1,6 @@
 // Se genera despacio y se reproduce mas rapido: sube el tono sin correr al hablar
 (() => {
-  let w, estado = 'nada', ctx, n = 0, turno = 0, fuente = null; const esperan = new Map(), avisa = new Set();
+  let w, estado = 'nada', ctx, n = 0, turno = 0, fuente = null, fila = Promise.resolve(); const esperan = new Map(), avisa = new Set();
   const cambia = (e, x) => { estado = e; avisa.forEach(f => f(e, x)); };
   function carga() {
     if (w) return; cambia('bajando', 0);
@@ -28,6 +28,8 @@
       const frases = (texto.match(/[^.!?…]+[.!?…]*\s*/g) || [texto]).map(x => x.trim()).filter(Boolean).slice(0, 12), audios = frases.map(f => pide(f, ritmo / tono));
       for (const a of audios) { const d = await a; if (yo !== turno) return; await suena(d, tono); if (yo !== turno) return; }
     },
+    /** Pone una frase a la cola: se genera ya y suena cuando acaba la anterior */
+    add(texto, { tono = 1.38, ritmo = .97 } = {}) { this.despierta(); const yo = turno, d = pide(texto, ritmo / tono); return fila = fila.then(async () => { const r = await d; if (yo === turno) await suena(r, tono); }); },
     para() { turno++; try { fuente?.stop(); } catch {} },
   };
 })();
