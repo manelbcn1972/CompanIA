@@ -2,13 +2,13 @@
 {
 const $=i=>document.getElementById(i),use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const cfg={persona:'',ave:'Pit',idioma:'es',ritmo:'0.9',voz:'auto',tono:'1.3',v3:1,pausa:'1200',familiar:'',tel:'',gustos:'',evitar:'',conversa:'si',correos:'',cada:'0',horaInforme:'20',tos:'no',letras:'no',canto:'si',foto:'siempre',observa:'no',vida:'',musica:'',quien:'cualquiera'};
-let tecl=false;const sinLetras=()=>cfg.letras==='no'&&arrancado&&!tecl&&hayVoz()&&!!sample,oyo=x=>{$('oigo').textContent=sinLetras()?'':x};const T={es:{cam:'Encender cámara',camoff:'Pausar cámara',empieza:'Empezar',espero:'Te espero. Siéntate delante y charlamos.',hey:p=>`Hola${p?', '+p:''}.`,sigue:'Cuando quieras seguir, toca el botón.',veo:'Te veo',camno:'No puedo usar la cámara. Si acabas de dar permiso, toca otra vez.',camsi:'Ya te veo. Enséñame algo y pregúntame.',hablar:'Toca para hablar',oye:'Te escucho. Toca al acabar',piensa:'Estoy pensando…',para:'Toca para hablar tú',nada:'No te he oído bien. Toca el botón y prueba otra vez.',hola:p=>`Hola${p?', '+p:''}. Toca Empezar y charlamos.`,error:'Ahora no puedo contestar. Prueba otra vez dentro de un momento.',limite:'Hoy ya hemos hablado mucho. Seguimos más tarde.',nopuede:'Aquí no puedo hablar contigo. Pide ayuda a quien me ha instalado.',prueba:'Buenos días. Soy una voz con inteligencia artificial. ¿Qué tal has dormido?'},
-ca:{cam:'Encén la càmera',camoff:'Pausa la càmera',empieza:'Comença',espero:"T'espero. Seu al davant i xerrem.",hey:p=>`Hola${p?', '+p:''}.`,sigue:'Quan vulguis continuar, toca el botó.',veo:'Et veig',camno:'No puc fer servir la càmera. Si acabes de donar permís, torna-ho a tocar.',camsi:"Ja et veig. Ensenya'm alguna cosa i pregunta'm.",hablar:'Toca per parlar',oye:"T'escolto. Toca quan acabis",piensa:'Estic pensant…',para:'Toca per parlar tu',nada:"No t'he sentit bé. Toca el botó i torna-ho a provar.",hola:p=>`Hola${p?', '+p:''}. Toca Comença i xerrem.`,error:"Ara no puc contestar. Torna-ho a provar d'aquí a una estona.",limite:'Avui ja hem parlat molt. Continuem més tard.',nopuede:"Aquí no puc parlar amb tu. Demana ajuda a qui m'ha instal·lat.",prueba:'Bon dia. Soc una veu amb intel·ligència artificial. Com has dormit?'}};
+let tecl=false;const sinLetras=()=>cfg.letras==='no'&&arrancado&&!tecl&&hayVoz()&&!!sample,oyo=x=>{$('oigo').textContent=sinLetras()?'':x};const T={es:{cam:'Encender cámara',camoff:'Pausar cámara',empieza:'Empezar',espero:'Te espero. Siéntate delante y charlamos.',hey:p=>`Hola${p?', '+p:''}.`,sigue:'Cuando quieras seguir, toca el botón.',veo:'Te veo',camno:'No puedo usar la cámara. Si acabas de dar permiso, toca otra vez.',camsi:'Ya te veo. Enséñame algo y pregúntame.',hablar:'Toca para hablar',oye:'Te escucho. Toca al acabar',abierto:'Te escucho, habla cuando quieras',piensa:'Estoy pensando…',para:'Toca para hablar tú',nada:'No te he oído bien. Toca el botón y prueba otra vez.',hola:p=>`Hola${p?', '+p:''}. Toca Empezar y charlamos.`,error:'Ahora no puedo contestar. Prueba otra vez dentro de un momento.',limite:'Hoy ya hemos hablado mucho. Seguimos más tarde.',nopuede:'Aquí no puedo hablar contigo. Pide ayuda a quien me ha instalado.',prueba:'Buenos días. Soy una voz con inteligencia artificial. ¿Qué tal has dormido?'},
+ca:{cam:'Encén la càmera',camoff:'Pausa la càmera',empieza:'Comença',espero:"T'espero. Seu al davant i xerrem.",hey:p=>`Hola${p?', '+p:''}.`,sigue:'Quan vulguis continuar, toca el botó.',veo:'Et veig',camno:'No puc fer servir la càmera. Si acabes de donar permís, torna-ho a tocar.',camsi:"Ja et veig. Ensenya'm alguna cosa i pregunta'm.",hablar:'Toca per parlar',oye:"T'escolto. Toca quan acabis",abierto:"T'escolto, parla quan vulguis",piensa:'Estic pensant…',para:'Toca per parlar tu',nada:"No t'he sentit bé. Toca el botó i torna-ho a provar.",hola:p=>`Hola${p?', '+p:''}. Toca Comença i xerrem.`,error:"Ara no puc contestar. Torna-ho a provar d'aquí a una estona.",limite:'Avui ja hem parlat molt. Continuem més tard.',nopuede:"Aquí no puc parlar amb tu. Demana ajuda a qui m'ha instal·lat.",prueba:'Bon dia. Soc una veu amb intel·ligència artificial. Com has dormit?'}};
 const t=()=>T[cfg.idioma]||T.es;
 let turnos=[],recuerdos=[],obs=[],fotos=[],uso={},modo='quieto',tts,dic,sample,db,assets,veImg=false,flujo=null,arrancado=false,pausada=false,oido='',parcial='',reloj,ctl,vuelta=0;
 const h=new Date().getHours();document.documentElement.className=h>=20||h<7?'noche':h>=17?'tarde':'';
 
-function pon(m){modo=m;$('app').className=m+(tecl?' teclado':'')+(sinLetras()?' limpio':'');$('hablar').className=m;$('hablar').textContent={oye:t().oye,piensa:t().piensa,habla:t().para}[m]||(arrancado?t().hablar:t().empieza)}
+function pon(m){modo=m;$('app').className=m+(tecl?' teclado':'')+(sinLetras()?' limpio':'');$('hablar').className=m;$('hablar').textContent={oye:m==='oye'&&libre?t().abierto:t().oye,piensa:t().piensa,habla:t().para}[m]||(arrancado?t().hablar:t().empieza)}
 // Camara: siempre encendida tras tocar Empezar, salvo que se pause
 function pintaCam(){$('marco').hidden=!flujo;$('mira').hidden=!arrancado;$('mira').textContent=flujo?t().camoff:t().cam;$('veo').textContent=t().veo}
 function apaga(){flujo?.getTracks().forEach(x=>x.stop());flujo=null;$('video').srcObject=null;presente=false;seguidas=0;pintaCam()}
@@ -87,15 +87,22 @@ async function canta(n){
 function nota(){if(quietud.matches)return;const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.textContent=Math.random()<.5?'♪':'♫';e.setAttribute('x',474+px);e.setAttribute('y',246);$('notas').append(e);const x=-30-Math.random()*70;e.animate([{transform:'none',opacity:0},{opacity:1,offset:.2},{transform:`translate(${x}px,-120px)`,opacity:0}],{duration:1900,easing:'ease-out'}).onfinish=()=>e.remove()}
 document.querySelector('#esc svg').onclick=()=>{despierta();brinca();aletea(2);if((modo==='quieto'||modo==='oye')&&cfg.canto!=='no'&&!(oido+parcial).trim())canta(3)};
 
+// Un toque deja la charla abierta: la cara sirve para saludar y reconocer, no para poder hablar
+let descanso=0,fallosMic=0,ultError='',modelosBien=null;
+const sigue=()=>arrancado&&!pausada&&!document.hidden&&(!visto||Date.now()-visto<90000||Date.now()-charla<90000);
+setInterval(()=>{if(sigue()&&srOK&&modo==='quieto'&&!cantando&&!registrando&&!$('sos').open&&!$('aj').open&&Date.now()>descanso)oyeAuto();
+  if(arrancado&&!pausada&&!sigue()&&modo==='oye'&&libre&&!(oido+parcial).trim()){calla();di(t().espero)}},1200);
+let ultDiag='';function diag(){const d={escucha:!SR?'no existe':srOK?'automatica':'por boton',error:ultError,camara:!!flujo,caras:modelosBien===null?'sin probar':modelosBien?'funciona':'no carga',haVisto:visto>0,navegador:navigator.userAgent.slice(0,180)},x=JSON.stringify(d);if(x!==ultDiag){ultDiag=x;guarda('ajustes/diagnostico',d)}}
+setInterval(()=>{if(arrancado)diag()},8000);
 (async function vigila(){for(;;){await espera(presente?1500:700);
   if(!arrancado||!flujo||registrando||document.hidden||$('aj').open||$('sos').open)continue;
-  try{await modelos();const l=await mirar(muestras.length>0&&(!presente||!conocida));caras=l.length;const ella=esElla(l);if(presente&&ella)conocida=true;
-    if(!presente){const hay=cfg.quien==='ella'&&muestras.length?ella:l.some(c=>c.ancho>.07);seguidas=hay?seguidas+1:0;if(seguidas>=2){presente=true;const c=ella||!muestras.length;if(c!==conocida)charla=0;conocida=c;mudos=0;visto=Date.now();grupo=0;if(modo==='quieto')saluda()}}
-    else{if(l.length)visto=Date.now();else if(Date.now()-visto>8000){presente=false;seguidas=0;if(modo==='oye'&&!(oido+parcial).trim())calla();if(modo==='quieto')di(t().espero)}
+  try{await modelos();modelosBien=true;const l=await mirar(muestras.length>0&&(!presente||!conocida));caras=l.length;const ella=esElla(l);if(presente&&ella)conocida=true;
+    if(!presente){const hay=cfg.quien==='ella'&&muestras.length?ella:l.some(c=>c.ancho>.07);seguidas=hay?seguidas+1:0;if(seguidas>=2){presente=true;const c=ella||!muestras.length;if(c!==conocida)charla=0;conocida=c;mudos=0;visto=Date.now();grupo=0;if(modo==='quieto'||(modo==='oye'&&libre&&!(oido+parcial).trim()&&Date.now()-charla>600000)){calla();saluda()}}}
+    else{if(l.length)visto=Date.now();else if(Date.now()-visto>8000){presente=false;seguidas=0}
       if(presente&&modo==='quieto')oyeAuto();
       grupo=l.length>1?grupo+1:0;
       if(grupo>=2&&Date.now()-avisoGrupo>300000&&(modo==='quieto'||(modo==='oye'&&libre&&!(oido+parcial).trim()))){avisoGrupo=Date.now();calla();inicia('Acaba de aparecer otra persona junto a la persona a la que acompañas. Salúdala y pregunta con naturalidad quién es y si te la presenta. Si parece una niña o un niño, dilo con cariño.')}}
-  }catch{await espera(5000)}}})();
+  }catch{if(!window.faceapi||!lista)modelosBien=false;await espera(5000)}}})();
 async function saluda(){
   const hola=t().hey(conocida?cfg.persona:'');
   if(Date.now()-charla<600000){di(hola);return oyeAuto()}
@@ -166,7 +173,7 @@ async function responde(texto,forz=true){
   oyo('«'+texto+'»');
   if(SOS.test(texto)){pon('quieto');urgencia();return}
   if(!sample){di(t().nopuede);pon('quieto');return}
-  forz=forz||nombrada(texto)||(presente&&caras<2&&Date.now()-charla<20000);
+  forz=forz||nombrada(texto)||(caras<2&&Date.now()-charla<20000);
   if(!forz&&mudos>=3&&Date.now()-ultMudo<120000){$('oigo').textContent='';pon('quieto');return oyeAuto()}
   turnos.push({role:'user',content:texto});await turno(texto,null,!forz)}
 // La IA habla primero (llegada, visita): la indicacion no viene de la persona
@@ -182,7 +189,7 @@ async function turno(texto,hola,duda=false){
     const img=await foto(texto);if(yo!==vuelta)return;
     const {text}=await sample([{role:'user',content:reglas(!!img,duda)},...turnos.slice(-16)],{cache:false,effort:'low',...(img?{images:[img]}:{}),signal:ctl.signal,onText:({text})=>{if(yo===vuelta&&limpia(text)&&!(duda&&/^\W*(N|NO|NO_|NO_V|NO_VA)?$|^\W*NO_VA/.test(text.trim()))){di(limpia(text));frases(text,false)}}});clearTimeout(lim);
     await saludo;if(yo!==vuelta)return;
-    if(duda&&/^\W*NO_VA/.test(text)){turnos.pop();mudos++;ultMudo=Date.now();$('oigo').textContent='';di(antes);pon('quieto');if(presente)oyeAuto();return}
+    if(duda&&/^\W*NO_VA/.test(text)){turnos.pop();mudos++;ultMudo=Date.now();$('oigo').textContent='';di(antes);pon('quieto');if(sigue())oyeAuto();return}
     mudos=0;
     const r=limpia(text),memo=text.match(/MEMO:\s*(.+)/i)?.[1]?.trim(),ob=text.match(/OBS:\s*(.+)/i)?.[1]?.trim();
     turnos.push({role:'assistant',content:r});if(cfg.conversa==='si')puente.mensajes(hola||/^\[Aviso/.test(turnos.at(-2)?.content||'')?null:texto,r);window.Compania?.responde?.(text);di(r);if(!hola){frases(text,true);anota(((primera||Date.now())-Math.max(ultimoOido,ini-6000))/1000)}else frases(text,true);charla=Date.now();
@@ -191,9 +198,9 @@ async function turno(texto,hola,duda=false){
     const nf=+text.match(/FOTO:\s*(\d+)/i)?.[1];if(conocida&&fotos[nf-1])ensena(fotos[nf-1]);
     gesto=text.match(/GESTO:\s*(\w+)/i)?.[1]?.toLowerCase()||(/[?]/.test(r)?'curioso':'calma');
     await filaVoz;if(yo!==vuelta)return;bien=true;if(yo===vuelta&&/CANTA:\s*s/i.test(text)&&cfg.canto!=='no')await canta(9);
-  }catch(e){clearTimeout(lim);if(yo!==vuelta||(e?.code==='cancelled'&&!tarde))return;turnos.pop();if(primera){await filaVoz;pon('quieto');if(presente)oyeAuto();return}charla=Date.now();if(['not_granted','sampling_disabled','not_declared','capability_disabled'].includes(e?.code))sample=null;
+  }catch(e){clearTimeout(lim);if(yo!==vuelta||(e?.code==='cancelled'&&!tarde))return;turnos.pop();if(primera){await filaVoz;pon('quieto');if(sigue())oyeAuto();return}charla=Date.now();if(['not_granted','sampling_disabled','not_declared','capability_disabled'].includes(e?.code))sample=null;
     const m=!sample?t().nopuede:e?.code==='rate_limited'?t().limite:t().error;di(m);await habla(m)}
-  if(yo===vuelta){pon('quieto');if(bien&&presente)oyeAuto()}
+  if(yo===vuelta){pon('quieto');if(bien&&sigue())oyeAuto();else if(!bien)descanso=Date.now()+8000}
 }
 
 // Escucha sin tocar: el reconocimiento de voz del navegador
@@ -202,10 +209,10 @@ function calla(){const r=rec;rec=null;clearTimeout(tope);clearTimeout(reloj);try
 function oyeAuto(boton=false){
   if(!srOK||modo==='oye'||$('sos').open||$('aj').open||document.hidden)return;
   libre=true;forzado=boton;inicioFrase=0;oido=parcial='';$('oigo').textContent='';pon('oye');
-  clearTimeout(tope);tope=setTimeout(()=>{if(!presente&&!(oido+parcial).trim()){calla();$('oigo').textContent=t().sigue}},20000);
+  clearTimeout(tope);tope=setTimeout(()=>{if(!sigue()&&!(oido+parcial).trim()){calla();$('oigo').textContent=t().sigue}},20000);
   const abre=()=>{const r=rec=new SR();r.lang=cfg.idioma==='ca'?'ca-ES':'es-ES';r.interimResults=true;
-    r.onresult=e=>{if(rec!==r)return;let f='',p='';for(const x of e.results)x.isFinal?f+=x[0].transcript+' ':p+=x[0].transcript;r.fin=f;parcial=f+p;oyo(oido+parcial);silencio()};
-    r.onerror=e=>{if(rec!==r||e.error==='no-speech'||e.error==='aborted')return;srOK=false;calla();$('oigo').textContent='La escucha automática no funciona aquí ('+e.error+'). Si acabas de dar permiso, recarga la página. Si no, toca el botón para hablar.'};
+    r.onresult=e=>{if(rec!==r)return;let f='',p='';for(const x of e.results)x.isFinal?f+=x[0].transcript+' ':p+=x[0].transcript;r.fin=f;fallosMic=0;parcial=f+p;oyo(oido+parcial);silencio()};
+    r.onerror=e=>{if(rec!==r||e.error==='no-speech'||e.error==='aborted')return;ultError=e.error;if(!['not-allowed','service-not-allowed','language-not-supported'].includes(e.error)&&++fallosMic<6){descanso=Date.now()+1500;calla();return}srOK=false;calla();$('oigo').textContent='La escucha automática no funciona aquí ('+e.error+'). Si acabas de dar permiso, recarga la página. Si no, toca el botón para hablar.'};
     r.onend=()=>{if(rec!==r)return;oido+=parcial?parcial.trim()+' ':'';parcial='';setTimeout(()=>{if(rec===r&&modo==='oye')abre()},150)};
     try{r.start()}catch{srOK=false;calla()}};
   abre();
@@ -213,7 +220,7 @@ function oyeAuto(boton=false){
 
 let ultimoOido=0;
 function silencio(){ultimoOido=Date.now();clearTimeout(reloj);if(libre&&!inicioFrase)inicioFrase=Date.now();if(libre&&Date.now()-inicioFrase>30000)return acaba();if(modo==='oye'&&(oido+parcial).trim())reloj=setTimeout(acaba,+cfg.pausa)}
-async function acaba(){if(modo!=='oye')return;clearTimeout(reloj);pon('piensa');const s0=oido+parcial;if(libre){calla();libre=false}else try{await dic.stop()}catch{}const s=libre?s0:oido+parcial||s0;oido=parcial='';if(!s.trim()&&presente){pon('quieto');return oyeAuto()}responde(s,forzado)}
+async function acaba(){if(modo!=='oye')return;clearTimeout(reloj);pon('piensa');const s0=oido+parcial;if(libre){calla();libre=false}else try{await dic.stop()}catch{}const s=libre?s0:oido+parcial||s0;oido=parcial='';if(!s.trim()&&sigue()){pon('quieto');return oyeAuto()}responde(s,forzado)}
 $('hablar').onclick=()=>{
   if(modo==='oye'){forzado=true;return acaba()}
   if(!puente.consentido()){window.Compania?.alta();return}
