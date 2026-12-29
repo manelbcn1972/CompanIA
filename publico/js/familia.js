@@ -3,7 +3,7 @@
   const { cfg, $, guarda, inicia, presente, ocupado, suma } = Compania, { sb, ok, api, dentro } = puente, H = $('c-horaInforme');
   for (let h = 8; h < 23; h++) H.append(new Option(String(h).padStart(2, '0') + ':00', String(h)));
   const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']; DIAS.forEach((d, i) => { const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = true; c.value = i + 1; l.append(c, d); $('rDias').append(l); });
-  VozPajaro.alCambiar((e, x) => { const b = $('bajando'); b.hidden = e !== 'bajando'; if (e === 'bajando') b.textContent = 'Preparando la voz… ' + (x ? Math.round(x * 100) + ' %' : ''); });
+  VozPajaro.alCambiar((e, x) => { const b = $('bajando'); b.hidden = e !== 'bajando' && e !== 'error'; if (e === 'error') { b.textContent = 'La voz del petirrojo no funciona en este equipo. Uso la del dispositivo.'; setTimeout(() => { b.hidden = true; }, 12000); } if (e === 'bajando') b.textContent = 'Preparando la voz… ' + (x ? Math.round(x * 100) + ' %' : ''); });
   Compania.alta = () => $('alta').showModal();
   $('alF').onsubmit = async e => { e.preventDefault(); cfg.conversa = $('alConversa').checked ? 'si' : 'no'; cfg.observa = $('alInforme').checked ? 'si' : 'no'; try { await puente.consiente($('alQuien').value.trim()); guarda('ajustes/casa', { ...cfg }); $('alta').close(); $('hablar').click(); } catch { $('alT').textContent = 'No se ha podido guardar. Prueba otra vez.'; } };
   await dentro;
@@ -74,6 +74,7 @@
       const id = setInterval(() => { if (cfg.tos !== 'si') { clearInterval(id); pista.getTracks().forEach(t => t.stop()); ctx.close(); toses.ya = false; return; } if (!presente()) return; const y = new Float32Array(16384); a.getFloatTimeDomainData(y); x.set(y.subarray(-15600)); const r = c.classify(x, 16000); if (Date.now() - ultima > 1500 && r.some(k => k.classifications[0]?.categories.some(q => q.categoryName === 'Cough'))) { ultima = Date.now(); suma('toses'); } }, 700);
     } catch (e) { console.warn('toses', e); pista?.getTracks().forEach(t => t.stop()); toses.ya = false; }
   }
+  try { if (localStorage.getItem('vozLista') && puente.papel !== 'lector') VozPajaro.carga(); } catch {}
   setInterval(() => { if (cfg.tos === 'si' && !toses.ya && VozPajaro.estado !== 'nada') { toses.ya = true; toses(); } }, 5000);
 
   // ---- arranque

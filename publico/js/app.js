@@ -180,10 +180,11 @@ async function responde(texto,forz=true){
 async function inicia(aviso,hola){if(!sample)return;turnos.push({role:'user',content:'[Aviso de la aplicación, no lo ha dicho la persona] '+aviso});await turno('mira',hola)}
 // Habla por frases segun llegan, sin esperar a la respuesta entera
 let filaVoz=Promise.resolve();
-function encola(f,yo){pon('habla');if(!vozLocal()&&tts?.add&&tts.lista!==false){const p=tts.add(f.slice(0,1900),{voice:'airy',rate:+cfg.ritmo,language:cfg.idioma+'-ES'}).catch(e=>{if(!navigator.userActivation?.hasBeenActive)avisoToque()});return filaVoz=Promise.all([filaVoz,p])}return filaVoz=filaVoz.then(()=>yo===vuelta?habla(f):null)}
+let filaLocal=Promise.resolve();
+function encola(f,yo){pon('habla');if(!vozLocal()&&tts?.add&&tts.lista!==false){const p=tts.add(f.slice(0,1900),{voice:'airy',rate:+cfg.ritmo,language:cfg.idioma+'-ES'}).catch(e=>{if(e?.code==='sin_voz')return filaLocal=filaLocal.then(()=>yo===vuelta?habla(f,true):null);if(!navigator.userActivation?.hasBeenActive)avisoToque()});return filaVoz=Promise.all([filaVoz,p])}return filaVoz=filaVoz.then(()=>yo===vuelta?habla(f):null)}
 function pio(){if(cfg.canto==='no'||audio?.state!=='running')return;const a=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(1500,a);o.frequency.exponentialRampToValueAtTime(2100,a+.12);g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.05,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+.14);o.connect(g).connect(audio.destination);o.start(a);o.stop(a+.16)}
 async function turno(texto,hola,duda=false){
-  const yo=++vuelta,ini=Date.now();pon('piensa');ctl=new AbortController();let bien=false;const antes=$('dice').textContent;const saludo=hola?habla(hola):null;filaVoz=Promise.resolve(saludo);let dicho=0,primera=0,tarde=false;const lim=setTimeout(()=>{tarde=true;ctl.abort()},20000);if(!duda&&!hola)pio();
+  const yo=++vuelta,ini=Date.now();pon('piensa');$('dice').classList.toggle('charla',cfg.letras!=='si');ctl=new AbortController();let bien=false;const antes=$('dice').textContent;const saludo=hola?habla(hola):null;filaVoz=Promise.resolve(saludo);let dicho=0,primera=0,tarde=false;const lim=setTimeout(()=>{tarde=true;ctl.abort()},20000);if(!duda&&!hola)pio();
   const frases=(text,fin)=>{if(duda&&/^\W*(N|NO|NO_|NO_V|NO_VA)?$|^\W*NO_VA/.test(text.trim()))return;const l=limpia(text);for(;;){const m=l.slice(dicho).match(/^\s*[\s\S]*?[.!?…]+(?=\s)/),f=m?m[0]:fin?l.slice(dicho):'';if(!f)break;dicho+=f.length;if(f.trim()){primera||=Date.now();encola(f.trim(),yo)}}};
   try{
     const img=await foto(texto);if(yo!==vuelta)return;

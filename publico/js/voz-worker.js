@@ -9,9 +9,9 @@ async function carga() {
     progress_callback: p => p.status === 'progress' && postMessage({ tipo: 'baja', hecho: p.loaded, total: p.total }),
   });
   await habla('Hola.', 1);
-  // Si tarda mas de 5 veces lo que dura la frase, mejor la voz del dispositivo que hacer esperar
+  // Si tarda mas de 8 veces lo que dura la frase, mejor la voz del dispositivo que hacer esperar
   const ini = performance.now(), r = await habla('¿Qué tal has dormido hoy?', .7), veces = (performance.now() - ini) / (r.audio.length / r.sampling_rate / 1.38 * 1000);
-  if (veces > 5) return postMessage({ tipo: 'error', detalle: 'voz demasiado lenta en este equipo: x' + veces.toFixed(1) });
+  if (veces > 8) return postMessage({ tipo: 'error', detalle: 'voz demasiado lenta en este equipo: x' + veces.toFixed(1) });
   postMessage({ tipo: 'lista', gpu });
 }
 async function habla(texto, speed) {

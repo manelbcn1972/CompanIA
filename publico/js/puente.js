@@ -27,7 +27,7 @@
     upload: async b => { const id = `${hogar}/${crypto.randomUUID()}.jpg`; await ok(sb.storage.from('cia-fotos').upload(id, b, { contentType: 'image/jpeg' })); return { id }; },
     url: async id => (await ok(sb.storage.from('cia-fotos').createSignedUrl(id, 3600))).signedUrl, delete: id => ok(sb.storage.from('cia-fotos').remove([id])),
   };
-  const tts = { get lista() { return VozPajaro.estado === 'lista' && !document.documentElement.lang.startsWith('ca'); }, add: (t, o) => VozPajaro.add(t, { ritmo: o?.rate || .97 }), carga: () => VozPajaro.carga(), stop: async () => VozPajaro.para(), speak: async (t, o) => { if (VozPajaro.estado !== 'lista' || o?.language === 'ca') throw Object.assign(new Error('voz'), { code: 'sin_voz' }); await VozPajaro.di(t, { ritmo: o?.rate || .97 }); } };
+  const tts = { get lista() { return VozPajaro.estado !== 'error' && !document.documentElement.lang.startsWith('ca'); }, add: (t, o) => VozPajaro.add(t, { ritmo: o?.rate || .97 }), carga: () => VozPajaro.carga(), stop: async () => VozPajaro.para(), speak: async (t, o) => { if (VozPajaro.estado === 'error' || o?.language === 'ca') throw Object.assign(new Error('voz'), { code: 'sin_voz' }); await VozPajaro.di(t, { ritmo: o?.rate || .97 }); } };
   const todo = { db, sample, assets, tts, dictation: null };
   window.claude = { use: async n => { await dentro; return todo[n] || null; } };
   window.puente = {
