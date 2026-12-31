@@ -24,4 +24,4 @@ export default async req => {
   if (req.method === 'DELETE') { if (g) { try { await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', body: new URLSearchParams({ token: descifra(g.testigo) }) }); } catch {} await bd().from('cia_google').delete().eq('hogar', hogar); } return json({ ok: true }); }
   return json(g ? { correo: g.correo, agenda: g.alcances.includes(AGENDA), gmail: g.alcances.includes(CORREO) } : { correo: null });
 };
-export const config = { path: '/api/google' };
+export const config = { region: 'dub', path: '/api/google' };

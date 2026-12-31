@@ -74,8 +74,8 @@
       const id = setInterval(() => { if (cfg.tos !== 'si') { clearInterval(id); pista.getTracks().forEach(t => t.stop()); ctx.close(); toses.ya = false; return; } if (!presente()) return; const y = new Float32Array(16384); a.getFloatTimeDomainData(y); x.set(y.subarray(-15600)); const r = c.classify(x, 16000); if (Date.now() - ultima > 1500 && r.some(k => k.classifications[0]?.categories.some(q => q.categoryName === 'Cough'))) { ultima = Date.now(); suma('toses'); } }, 700);
     } catch (e) { console.warn('toses', e); pista?.getTracks().forEach(t => t.stop()); toses.ya = false; }
   }
-  try { if (localStorage.getItem('vozLista') && puente.papel !== 'lector') VozPajaro.carga(); } catch {}
-  setInterval(() => { if (cfg.tos === 'si' && !toses.ya && VozPajaro.estado !== 'nada') { toses.ya = true; toses(); } }, 5000);
+  try { if (cfg.voz === 'a2' && puente.papel !== 'lector') VozPajaro.carga(); } catch {}
+  setInterval(() => { if (cfg.tos === 'si' && !toses.ya && !$('mira').hidden) { toses.ya = true; toses(); } }, 5000);
 
   // ---- arranque
   try {

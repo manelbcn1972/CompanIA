@@ -9,8 +9,10 @@ export const json = (x, status = 200, headers = {}) => new Response(JSON.stringi
 /** Comprueba la sesion y que la cuenta tenga uno de los papeles pedidos en ese hogar */
 export async function entra(req, papeles = ['titular', 'familiar', 'tablet']) {
   const t = (req.headers.get('authorization') || '').replace(/^Bearer /, ''), hogar = req.headers.get('x-hogar') || ''; if (!t || !/^[0-9a-f-]{36}$/.test(hogar)) return { mal: json({ error: 'sesion' }, 401) };
-  const { data, error } = await bd().auth.getUser(t); if (error || !data.user) return { mal: json({ error: 'sesion' }, 401) };
-  const { data: m } = await bd().from('cia_miembros').select('papel,cia_hogares!inner(activo)').match({ hogar, usuario: data.user.id }).eq('cia_hogares.activo', true).maybeSingle();
+  // Las dos consultas van a la vez para ganar tiempo; el papel solo vale si la sesion resulta ser de esa misma cuenta
+  let sub = ''; try { sub = JSON.parse(Buffer.from(t.split('.')[1], 'base64url')).sub; } catch {} if (!/^[0-9a-f-]{36}$/.test(sub)) return { mal: json({ error: 'sesion' }, 401) };
+  const [{ data, error }, { data: m }] = await Promise.all([bd().auth.getUser(t), bd().from('cia_miembros').select('papel,cia_hogares!inner(activo)').match({ hogar, usuario: sub }).eq('cia_hogares.activo', true).maybeSingle()]);
+  if (error || !data.user || data.user.id !== sub) return { mal: json({ error: 'sesion' }, 401) };
   return m && papeles.includes(m.papel) ? { hogar, papel: m.papel } : { mal: json({ error: 'sin_permiso' }, 403) };
 }
 export async function gasta(hogar) { const { data, error } = await bd().rpc('cia_suma_gasto', { p_hogar: hogar }); if (error) throw error; return data <= TOPE; }

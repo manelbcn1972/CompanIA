@@ -6,4 +6,4 @@ export default async req => {
   const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?' + q, { headers: { authorization: 'Bearer ' + g.pase } }); if (!r.ok) return json({ error: 'agenda_' + r.status }, 502);
   return json({ eventos: ((await r.json()).items || []).filter(e => e.start?.dateTime && e.status !== 'cancelled').map(e => ({ id: e.id, texto: String(e.summary || 'Cita').slice(0, 150) + (e.location ? ', en ' + e.location.slice(0, 80) : ''), inicio: e.start.dateTime })) });
 };
-export const config = { path: '/api/agenda' };
+export const config = { region: 'dub', path: '/api/agenda' };

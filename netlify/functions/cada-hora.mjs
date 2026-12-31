@@ -14,4 +14,4 @@ export default async () => {
   const viejo = new Date(Date.now() - 90 * 864e5).toISOString();
   await Promise.all([bd().from('cia_mensajes').delete().lt('creado', viejo), bd().from('cia_avisos').delete().lt('creado', viejo), bd().from('cia_informes').delete().lt('creado', viejo), bd().from('cia_datos').delete().eq('coleccion', 'observaciones').lt('creado', viejo)]);
 };
-export const config = { schedule: '0 * * * *' };
+export const config = { region: 'dub', schedule: '0 * * * *' };

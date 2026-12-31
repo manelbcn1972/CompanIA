@@ -30,7 +30,10 @@
   const tts = { get lista() { return VozPajaro.estado !== 'error' && !document.documentElement.lang.startsWith('ca'); }, add: (t, o) => VozPajaro.add(t, { ritmo: o?.rate || .97 }), carga: () => VozPajaro.carga(), stop: async () => VozPajaro.para(), speak: async (t, o) => { if (VozPajaro.estado === 'error' || o?.language === 'ca') throw Object.assign(new Error('voz'), { code: 'sin_voz' }); await VozPajaro.di(t, { ritmo: o?.rate || .97 }); } };
   const todo = { db, sample, assets, tts, dictation: null };
   window.claude = { use: async n => { await dentro; return todo[n] || null; } };
+  let calor = 0;
   window.puente = {
+    /** Deja el servidor despierto mientras la persona empieza a hablar */
+    despierta() { if (Date.now() - calor > 240000) { calor = Date.now(); fetch('/api/charla').catch(() => {}); } },
     sb, ok, api, dentro, get hogar() { return hogar; }, get papel() { return papel; }, get yo() { return yo; },
     leeBio: async () => { const x = await db.doc('ajustes/biografia').get(); return x.exists ? { ...x.data() } : {}; }, guardaBio: d => db.doc('ajustes/biografia').set(d), consentido: () => consiente, consiente: async quien => { await db.doc('ajustes/consentimiento').set({ quien, cuando: new Date().toISOString(), version: 1 }); consiente = true; },
     mensajes: (persona, pajaro) => ok(sb.from('cia_mensajes').insert([...(persona ? [{ hogar, quien: 'persona', texto: persona.slice(0, 4000) }] : []), { hogar, quien: 'pajaro', texto: pajaro.slice(0, 4000) }])).catch(() => {}),

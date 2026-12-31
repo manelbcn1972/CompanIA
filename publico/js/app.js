@@ -115,13 +115,13 @@ function di(s){$('dice').textContent=s;$('txt').scrollTop=0}
 const SS=window.speechSynthesis,CLAUDE=[];let turnoVoz=0;
 // Solo voces de España: nada de acentos americanos
 const voces=()=>(SS?.getVoices()||[]).filter(v=>/^(es|ca)-es/.test(v.lang.toLowerCase().replace('_','-'))&&v.lang.toLowerCase().startsWith(cfg.idioma));
-function vozLocal(repuesto=false){if(CLAUDE.includes(cfg.voz)||(cfg.voz==='auto'&&tts&&!repuesto))return null;const l=voces(),punto=v=>(/es[-_]es|ca[-_]es/i.test(v.lang)?4:0)+(/elvira|helena|laura|m[oó]nica|marisol|luc[ií]a|paulina|sabina|conchita|abril|irene|estrella|ximena|dalia|joana|montse|alba|female|mujer|google/i.test(v.name)?3:0)-(/pablo|[aá]lvaro|jorge|diego|juan|ra[uú]l|enric|enrique|male\b(?<!female)/i.test(v.name)?6:0)+(/natural|online/i.test(v.name)?2:0);return l.find(v=>v.voiceURI===cfg.voz)||l.sort((a,b)=>punto(b)-punto(a))[0]||null}
+function vozLocal(repuesto=false){if(CLAUDE.includes(cfg.voz)||(cfg.voz==='a2'&&tts&&!repuesto))return null;const l=voces(),punto=v=>(/es[-_]es|ca[-_]es/i.test(v.lang)?4:0)+(/elvira|helena|laura|m[oó]nica|marisol|luc[ií]a|paulina|sabina|conchita|abril|irene|estrella|ximena|dalia|joana|montse|alba|female|mujer|google/i.test(v.name)?3:0)-(/pablo|[aá]lvaro|jorge|diego|juan|ra[uú]l|enric|enrique|male\b(?<!female)/i.test(v.name)?6:0)+(/natural|online/i.test(v.name)?6:0)+(/^google/i.test(v.name)?1:0);return l.find(v=>v.voiceURI===cfg.voz)||l.sort((a,b)=>punto(b)-punto(a))[0]||null}
 const hayVoz=()=>!!vozLocal()||!!tts;
 function para(){turnoVoz++;try{SS?.cancel()}catch{}tts?.stop?.().catch(()=>{})}
 const avisoToque=()=>{$('oigo').textContent='Toca la pantalla una vez para que pueda hablar.'};
-function diceLocal(v,s){const yo=++turnoVoz;SS.cancel();return (s.match(/[^.!?…]+[.!?…]*\s*/g)||[s]).reduce((p,f)=>p.then(()=>yo!==turnoVoz||!f.trim()?null:new Promise(ok=>{const u=new SpeechSynthesisUtterance(f.trim());u.voice=v;u.lang=v.lang;u.rate=+cfg.ritmo;u.pitch=+cfg.tono;const t=setTimeout(ok,4000+f.length*160),fin=()=>{clearTimeout(t);ok()};u.onend=fin;u.onerror=e=>{if(e.error==='not-allowed')avisoToque();fin()};window._u=u;SS.speak(u)})),Promise.resolve())}
+function diceLocal(v,s){const yo=++turnoVoz;SS.cancel();return (s.match(/[^.!?…]+[.!?…]*\s*/g)||[s]).reduce((p,f)=>p.then(()=>yo!==turnoVoz||!f.trim()?null:new Promise(ok=>{const u=new SpeechSynthesisUtterance(f.trim());u.voice=v;u.lang=v.lang;u.rate=+cfg.ritmo;u.pitch=cfg.voz==='auto'?1.15:+cfg.tono;const t=setTimeout(ok,4000+f.length*160),fin=()=>{clearTimeout(t);ok()};u.onend=fin;u.onerror=e=>{if(e.error==='not-allowed')avisoToque();fin()};window._u=u;SS.speak(u)})),Promise.resolve())}
 async function habla(s,repuesto=false){if(!s)return;const v=vozLocal(repuesto);if(!v&&(!tts||repuesto))return;pon('habla');if(v)return diceLocal(v,s);try{await tts.speak(s.slice(0,1900),{voice:CLAUDE.includes(cfg.voz)?cfg.voz:'airy',rate:+cfg.ritmo,language:cfg.idioma})}catch(e){if(e?.code==='no_gesture')avisoToque();else return habla(s,true)}}
-function listaVoces(){const e=$('c-voz'),o=(v,t)=>new Option(t,v),l=voces();e.replaceChildren(o('auto','Petirrojo'),...l.map(v=>o(v.voiceURI,v.name+' (del dispositivo)')));e.value=cfg.voz;if(!e.value)e.value='auto'}
+function listaVoces(){const e=$('c-voz'),o=(v,t)=>new Option(t,v),l=voces();e.replaceChildren(o('auto','Petirrojo'),...(tts?[o('a2','Petirrojo A2 (tarda más)')]:[]),...l.map(v=>o(v.voiceURI,v.name+' (del dispositivo)')));e.value=cfg.voz;if(!e.value)e.value='auto'}
 SS?.addEventListener?.('voiceschanged',()=>{if(!$('aj').open)listaVoces()});
 
 // Urgencias: se comprueban aqui, sin esperar a la IA
@@ -210,9 +210,9 @@ function calla(){const r=rec;rec=null;clearTimeout(tope);clearTimeout(reloj);try
 function oyeAuto(boton=false){
   if(!srOK||modo==='oye'||$('sos').open||$('aj').open||document.hidden)return;
   libre=true;forzado=boton;inicioFrase=0;oido=parcial='';$('oigo').textContent='';pon('oye');
-  clearTimeout(tope);tope=setTimeout(()=>{if(!sigue()&&!(oido+parcial).trim()){calla();$('oigo').textContent=t().sigue}},20000);
+  window.puente?.despierta?.();clearTimeout(tope);tope=setTimeout(()=>{if(!sigue()&&!(oido+parcial).trim()){calla();$('oigo').textContent=t().sigue}},20000);
   const abre=()=>{const r=rec=new SR();r.lang=cfg.idioma==='ca'?'ca-ES':'es-ES';r.interimResults=true;
-    r.onresult=e=>{if(rec!==r)return;let f='',p='';for(const x of e.results)x.isFinal?f+=x[0].transcript+' ':p+=x[0].transcript;r.fin=f;fallosMic=0;parcial=f+p;oyo(oido+parcial);silencio()};
+    r.onresult=e=>{if(rec!==r)return;let f='',p='';for(const x of e.results)x.isFinal?f+=x[0].transcript+' ':p+=x[0].transcript;r.fin=f;fallosMic=0;parcial=f+p;oyo(oido+parcial);silencio(!p&&!!f)};
     r.onerror=e=>{if(rec!==r||e.error==='no-speech'||e.error==='aborted')return;ultError=e.error;if(!['not-allowed','service-not-allowed','language-not-supported'].includes(e.error)&&++fallosMic<6){descanso=Date.now()+1500;calla();return}srOK=false;calla();$('oigo').textContent='La escucha automática no funciona aquí ('+e.error+'). Si acabas de dar permiso, recarga la página. Si no, toca el botón para hablar.'};
     r.onend=()=>{if(rec!==r)return;oido+=parcial?parcial.trim()+' ':'';parcial='';setTimeout(()=>{if(rec===r&&modo==='oye')abre()},150)};
     try{r.start()}catch{srOK=false;calla()}};
@@ -220,12 +220,13 @@ function oyeAuto(boton=false){
 }
 
 let ultimoOido=0;
-function silencio(){ultimoOido=Date.now();clearTimeout(reloj);if(libre&&!inicioFrase)inicioFrase=Date.now();if(libre&&Date.now()-inicioFrase>30000)return acaba();if(modo==='oye'&&(oido+parcial).trim())reloj=setTimeout(acaba,+cfg.pausa)}
+// La espera corta se acorta mas cuando el navegador ya da la frase por acabada
+function silencio(cerrada=false){ultimoOido=Date.now();clearTimeout(reloj);if(libre&&!inicioFrase)inicioFrase=Date.now();if(libre&&Date.now()-inicioFrase>30000)return acaba();if(modo==='oye'&&(oido+parcial).trim())reloj=setTimeout(acaba,+cfg.pausa>1200?+cfg.pausa:cerrada?350:1000)}
 async function acaba(){if(modo!=='oye')return;clearTimeout(reloj);pon('piensa');const s0=oido+parcial;if(libre){calla();libre=false}else try{await dic.stop()}catch{}const s=libre?s0:oido+parcial||s0;oido=parcial='';if(!s.trim()&&sigue()){pon('quieto');return oyeAuto()}responde(s,forzado)}
 $('hablar').onclick=()=>{
   if(modo==='oye'){forzado=true;return acaba()}
   if(!puente.consentido()){window.Compania?.alta();return}
-  arrancado=true;tts?.carga?.();navigator.wakeLock?.request('screen').catch(()=>{});vuelta++;ctl?.abort();para();
+  arrancado=true;if(cfg.voz==='a2')tts?.carga?.();if(srOK)window.puente?.despierta?.();navigator.wakeLock?.request('screen').catch(()=>{});vuelta++;ctl?.abort();para();
   if(srOK){pon('quieto');(pausada?Promise.resolve():enciende()).then(()=>{if(modo==='quieto')oyeAuto(true)});return}
   if(!pausada)enciende();
   if(!dic){pon('quieto');teclea();return}
@@ -278,7 +279,7 @@ $('probar').onclick=async()=>{if(!hayVoz()){$('estado').textContent='Este navega
     x.onState(({state,reason})=>{if(state==='idle'&&modo==='oye'&&!libre){if(reason==='viewer_stopped'||reason==='time_limit')acaba();else{clearTimeout(reloj);pon('quieto')}}})});
   await lee;
   let solo;try{solo=localStorage.getItem('auto')==='1'}catch{}
-  if(solo&&['titular','tablet'].includes(puente.papel)&&puente.consentido()&&!arrancado&&!document.hidden){tts?.carga?.();arrancado=true;if(await enciende()){pon(modo);di(t().espero)}else{arrancado=false;pintaCam();pon(modo);$('oigo').textContent=''}}
+  if(solo&&['titular','tablet'].includes(puente.papel)&&puente.consentido()&&!arrancado&&!document.hidden){if(cfg.voz==='a2')tts?.carga?.();if(srOK)window.puente?.despierta?.();arrancado=true;if(await enciende()){pon(modo);di(t().espero)}else{arrancado=false;pintaCam();pon(modo);$('oigo').textContent=''}}
 })();
 // Lo que necesita familia.js
 window.Compania={cfg,$,guarda,inicia,filas,pinta,calla,habla,di,uso:()=>uso,suma:(k)=>{const d=hoy(),u=uso[d]||{dia:d,turnos:0,segundos:0};uso[d]={...u,[k]:(u[k]||0)+1};guarda('uso/'+d,uso[d])},ocupado:()=>modo==='piensa'||modo==='habla'||cantando||(modo==='oye'&&!!(oido+parcial).trim()),presente:()=>presente&&conocida,retoma:l=>{if(!turnos.length)turnos=l}};
